@@ -1,0 +1,15 @@
+:root {
+    color-scheme: dark;
+    color: #fff;
+    background: #0c1729;
+    font: 1rem/1.6 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { width: min(66rem, 100% - 2rem); margin: auto; }
+.site-header { background: #112139; border-bottom: 1px solid #3c506a; }
+.site-header nav { padding: 1rem 0; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.site-header__name { font-weight: 700; color: #fff; }
+main { padding-block: 1.4rem 3rem; }
+a { color: #bdd8ff; text-underline-offset: .18em; }
+h1, h2, h3 { line-height: 1.2; overflow-wrap: anywhere; }
