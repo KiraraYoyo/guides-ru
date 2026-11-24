@@ -1,2 +1,6 @@
 <h1><?= e($title) ?></h1>
-<p>Здесь будут гайды и прохождения игр.</p>
+<ul>
+    <?php foreach ($notes as $note): ?>
+        <li><?= e($note['text']) ?></li>
+    <?php endforeach ?>
+</ul>
