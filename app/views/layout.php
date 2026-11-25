@@ -10,9 +10,21 @@
 <header class="site-header">
     <nav class="wrap">
         <a class="site-header__name" href="/">Гайды.ру</a>
+        <?php if ($user): ?>
+            <form method="post" action="<?= e(url('logout')) ?>">
+                <?= csrf() ?>
+                <button>Выйти</button>
+            </form>
+        <?php else: ?>
+            <a href="<?= e(url('login')) ?>">Войти</a>
+            <a href="<?= e(url('register')) ?>">Регистрация</a>
+        <?php endif ?>
     </nav>
 </header>
 <main class="wrap">
+    <?php if ($message !== ''): ?>
+        <p class="notice"><?= e($message) ?></p>
+    <?php endif ?>
     <?php require __DIR__.'/'.$page.'.php'; ?>
 </main>
 </body>

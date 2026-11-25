@@ -1,6 +1,6 @@
 <h1><?= e($title) ?></h1>
-<ul>
-    <?php foreach ($notes as $note): ?>
-        <li><?= e($note['text']) ?></li>
-    <?php endforeach ?>
-</ul>
+<?php if ($user): ?>
+    <p>Привет, <?= e($user['name']) ?>!</p>
+<?php else: ?>
+    <p>Войди или зарегистрируйся, чтобы публиковать гайды.</p>
+<?php endif ?>
