@@ -79,3 +79,8 @@ function checkToken(): void
         stop(403, 'Откройте форму ещё раз.');
     }
 }
+
+function searchPattern(string $search): string
+{
+    return '%'.strtr($search, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']).'%';
+}

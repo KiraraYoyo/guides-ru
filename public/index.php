@@ -4,7 +4,9 @@ session_start();
 require __DIR__.'/../app/helpers.php';
 require __DIR__.'/../app/db.php';
 require __DIR__.'/../app/models/User.php';
+require __DIR__.'/../app/models/Game.php';
 require __DIR__.'/../app/controllers/HomeController.php';
+require __DIR__.'/../app/controllers/GameController.php';
 require __DIR__.'/../app/controllers/AuthController.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -15,6 +17,8 @@ if ($method === 'POST') {
 
 match ($method.' '.$page) {
     'GET home' => home(),
+    'GET games' => gameIndex(),
+    'GET game' => showGame(),
     'GET login' => loginForm(),
     'POST login' => login(),
     'GET register' => registerForm(),

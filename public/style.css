@@ -36,3 +36,10 @@ button, .button {
 }
 button:hover, .button:hover { background: #294c76; }
 .notice { padding: .65rem; border: 1px solid #829abd; background: #122641; }
+
+.search, .actions { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.search label { min-width: 15rem; }
+.list { margin: 1rem 0; }
+.list__item { padding: .8rem 0; border-bottom: 1px solid #3c506a; overflow-wrap: anywhere; }
+.list__item p { margin: .2rem 0 0; }
+.meta { color: #c5d4e7; font-size: .92rem; }

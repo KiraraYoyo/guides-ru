@@ -10,6 +10,7 @@
 <header class="site-header">
     <nav class="wrap">
         <a class="site-header__name" href="/">Гайды.ру</a>
+        <a href="<?= e(url('games')) ?>">Игры</a>
         <?php if ($user): ?>
             <form method="post" action="<?= e(url('logout')) ?>">
                 <?= csrf() ?>
