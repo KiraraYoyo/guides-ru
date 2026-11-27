@@ -43,3 +43,6 @@ button:hover, .button:hover { background: #294c76; }
 .list__item { padding: .8rem 0; border-bottom: 1px solid #3c506a; overflow-wrap: anywhere; }
 .list__item p { margin: .2rem 0 0; }
 .meta { color: #c5d4e7; font-size: .92rem; }
+
+.actions { margin: 1rem 0; }
+.article__footer { margin: 1.5rem 0 .8rem; padding-top: .65rem; border-top: 1px solid #3c506a; }

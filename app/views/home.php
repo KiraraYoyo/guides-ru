@@ -1,6 +1,5 @@
 <h1><?= e($title) ?></h1>
 <?php if ($user): ?>
-    <p>Привет, <?= e($user['name']) ?>!</p>
-<?php else: ?>
-    <p>Войди или зарегистрируйся, чтобы публиковать гайды.</p>
+    <a class="button" href="<?= e(url('edit')) ?>">Новая статья</a>
 <?php endif ?>
+<?php require __DIR__.'/articles/feed.php'; ?>

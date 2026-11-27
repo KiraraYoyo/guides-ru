@@ -12,6 +12,7 @@
         <a class="site-header__name" href="/">Гайды.ру</a>
         <a href="<?= e(url('games')) ?>">Игры</a>
         <?php if ($user): ?>
+            <a href="<?= e(url('mine')) ?>">Мои статьи</a>
             <form method="post" action="<?= e(url('logout')) ?>">
                 <?= csrf() ?>
                 <button>Выйти</button>
