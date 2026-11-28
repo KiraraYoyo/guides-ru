@@ -18,12 +18,14 @@
             </select>
         </label>
     <?php endif ?>
-    <label>Заголовок <input name="title" maxlength="180" value="<?= e($article['title'] ?? '') ?>" required></label>
-    <label>Текст <textarea name="body" rows="12"><?= e($article['body'] ?? '') ?></textarea></label>
+    <label>Заголовок <input name="title" maxlength="180" value="<?= e($version['title'] ?? '') ?>" required></label>
+    <label>Текст <textarea name="body" rows="12"><?= e($version['body'] ?? '') ?></textarea></label>
     <button>Сохранить черновик</button>
 </form>
 <?php if ($article): ?>
     <div class="actions">
+        <a href="<?= e(url('history', ['id' => $article['id']])) ?>">История версий</a>
+        <a href="<?= e(url('delete', ['id' => $article['id']])) ?>">Удалить</a>
         <form method="post" action="<?= e(url('publish')) ?>">
             <?= csrf() ?>
             <input type="hidden" name="id" value="<?= e($article['id']) ?>">

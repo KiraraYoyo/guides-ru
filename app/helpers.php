@@ -40,7 +40,7 @@ function requireUser(): array
     return currentUser() ?: redirect('login');
 }
 
-function errorPage(string $message, string $page, array $params = []): never
+function flashRedirect(string $message, string $page, array $params = []): never
 {
     $_SESSION['message'] = $message;
     redirect($page, $params);

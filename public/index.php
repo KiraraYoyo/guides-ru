@@ -31,5 +31,9 @@ match ($method.' '.$page) {
     'GET edit' => articleForm(),
     'POST save' => saveArticle(),
     'POST publish' => publish(),
+    'GET history' => history(),
+    'POST restore' => restore(),
+    'GET delete' => deleteForm(),
+    'POST delete' => deleteOwnArticle(),
     default => stop(404, 'Страница не найдена.'),
 };

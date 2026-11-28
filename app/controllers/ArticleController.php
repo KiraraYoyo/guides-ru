@@ -8,12 +8,17 @@ function myArticles(): void
 
 function showArticle(): void
 {
-    $article = articleById((int) value($_GET, 'id'));
-    if (!$article || !$article['published_at']) {
-        stop(404, 'Статья не найдена.');
+    $article = findArticle((int) value($_GET, 'id'));
+    $owner = articleOwner($article);
+    $number = (int) value($_GET, 'version');
+    $version = $number ? versionByNumber($article['id'], $number) : (
+        $article['published_version_id'] ? versionById($article['published_version_id']) : false
+    );
+    if (!$version || (!$version['published_at'] && !$owner)) {
+        stop(404, 'Версия не найдена.');
     }
 
-    view('articles/show', ['title' => $article['title'], 'article' => $article]);
+    view('articles/show', ['title' => $version['title'], 'article' => $article, 'version' => $version]);
 }
 
 function articleForm(): void
@@ -21,7 +26,10 @@ function articleForm(): void
     $user = requireUser();
     $id = (int) value($_GET, 'id');
     $article = $id ? ownedArticle($id, $user['id']) : [];
-    view('articles/form', ['title' => $id ? 'Редактор статьи' : 'Новая статья', 'article' => $article, 'games' => games()]);
+    view('articles/form', [
+        'title' => $id ? 'Редактор статьи' : 'Новая статья',
+        'article' => $article, 'version' => $id ? versionById($article['latest_version_id']) : [], 'games' => games(),
+    ]);
 }
 
 function saveArticle(): void
@@ -31,42 +39,95 @@ function saveArticle(): void
     $title = trim(value($_POST, 'title'));
     $body = value($_POST, 'body');
     if ($title === '' || mb_strlen($title) > 180 || mb_strlen($body) > 60000) {
-        errorPage('Проверь заголовок и текст.', 'edit', $id ? ['id' => $id] : []);
+        flashRedirect('Проверь заголовок и текст.', 'edit', $id ? ['id' => $id] : []);
     }
 
     if ($id) {
         ownedArticle($id, $user['id']);
-        updateArticle($id, $title, $body);
+        saveVersion($id, $title, $body);
     } else {
         $game = (int) value($_POST, 'game_id');
         $kind = value($_POST, 'kind');
         if (!gameById($game) || !in_array($kind, ['guide', 'walkthrough'], true)) {
-            errorPage('Выбери игру и тип статьи.', 'edit');
+            flashRedirect('Выбери игру и тип статьи.', 'edit');
         }
         $id = createArticle($user['id'], $game, $kind, $title, $body);
     }
 
-    errorPage('Черновик сохранён.', 'edit', ['id' => $id]);
+    flashRedirect('Черновик сохранён.', 'edit', ['id' => $id]);
 }
 
 function publish(): void
 {
     $user = requireUser();
     $article = ownedArticle((int) value($_POST, 'id'), $user['id']);
-    if (trim($article['body']) === '') {
-        errorPage('Добавь текст перед публикацией.', 'edit', ['id' => $article['id']]);
+    if (!publishArticle($article['id'])) {
+        flashRedirect('Добавь текст перед публикацией.', 'edit', ['id' => $article['id']]);
+    }
+    redirect('article', ['id' => $article['id']]);
+}
+
+function history(): void
+{
+    $article = findArticle((int) value($_GET, 'id'));
+    $owner = articleOwner($article);
+    if (!$article['published_version_id'] && !$owner) {
+        stop(404, 'Статья не найдена.');
     }
 
-    publishArticle($article['id']);
-    redirect('article', ['id' => $article['id']]);
+    view('articles/history', [
+        'title' => 'История версий', 'article' => $article,
+        'versions' => articleVersions($article['id'], $owner), 'owner' => $owner,
+    ]);
+}
+
+function restore(): void
+{
+    $user = requireUser();
+    $article = ownedArticle((int) value($_POST, 'id'), $user['id']);
+    $version = versionByNumber($article['id'], (int) value($_POST, 'version'));
+    if (!$version) {
+        stop(404, 'Версия не найдена.');
+    }
+
+    saveVersion($article['id'], $version['title'], $version['body']);
+    flashRedirect('Версия восстановлена как черновик.', 'edit', ['id' => $article['id']]);
+}
+
+function deleteForm(): void
+{
+    $user = requireUser();
+    $article = ownedArticle((int) value($_GET, 'id'), $user['id']);
+    $cancel = value($_GET, 'from') === 'mine' ? url('mine') : url('edit', ['id' => $article['id']]);
+    view('articles/delete', [
+        'title' => 'Удаление статьи', 'article' => $article,
+        'version' => versionById($article['latest_version_id']), 'cancel' => $cancel,
+    ]);
+}
+
+function deleteOwnArticle(): void
+{
+    $user = requireUser();
+    $article = ownedArticle((int) value($_POST, 'id'), $user['id']);
+    removeArticle($article['id']);
+    flashRedirect('Статья удалена.', 'mine');
+}
+
+function findArticle(int $id): array
+{
+    return articleById($id) ?: stop(404, 'Статья не найдена.');
+}
+
+function articleOwner(array $article): bool
+{
+    $user = currentUser();
+
+    return $user && $user['id'] === $article['user_id'];
 }
 
 function ownedArticle(int $id, int $owner): array
 {
-    $article = articleById($id);
-    if (!$article) {
-        stop(404, 'Статья не найдена.');
-    }
+    $article = findArticle($id);
     if ($article['user_id'] !== $owner) {
         stop(403, 'Это чужая статья.');
     }

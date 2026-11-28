@@ -12,7 +12,7 @@ function login(): void
     $user = userByEmail($email);
 
     if (!$user || $user['banned'] || !password_verify($password, $user['password'])) {
-        errorPage('Проверьте адрес и пароль.', 'login');
+        flashRedirect('Проверьте адрес и пароль.', 'login');
     }
 
     signIn((int) $user['id']);
@@ -30,14 +30,14 @@ function register(): void
     $password = value($_POST, 'password');
 
     if ($name === '' || mb_strlen($name) > 80 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
-        errorPage('Введите имя и действительный адрес.', 'register');
+        flashRedirect('Введите имя и действительный адрес.', 'register');
     }
     if (mb_strlen($password) < 8 || mb_strlen($password) > 256
         || !preg_match('/[a-z]/i', $password) || !preg_match('/[0-9]/', $password)) {
-        errorPage('В пароле нужно от 8 символов, латинская буква и цифра.', 'register');
+        flashRedirect('В пароле нужно от 8 символов, латинская буква и цифра.', 'register');
     }
     if ($password !== value($_POST, 'confirmation')) {
-        errorPage('Пароли не совпадают.', 'register');
+        flashRedirect('Пароли не совпадают.', 'register');
     }
 
     try {
@@ -46,7 +46,7 @@ function register(): void
         if ($problem->getCode() !== '23000') {
             throw $problem;
         }
-        errorPage('Этот адрес уже занят.', 'register');
+        flashRedirect('Этот адрес уже занят.', 'register');
     }
     signIn($id);
 }

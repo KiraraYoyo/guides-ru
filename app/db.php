@@ -26,3 +26,17 @@ function query(string $sql, array $values = []): PDOStatement
 
     return $statement;
 }
+
+function transaction(callable $work): mixed
+{
+    db()->beginTransaction();
+    try {
+        $result = $work();
+        db()->commit();
+
+        return $result;
+    } catch (Throwable $problem) {
+        db()->rollBack();
+        throw $problem;
+    }
+}
