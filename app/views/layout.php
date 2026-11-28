@@ -4,6 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'Гайды.ру') ?></title>
+    <?php if (!empty($editor)): ?>
+        <link rel="stylesheet" href="/editor-vendor/easymde.min.css">
+        <script src="/editor-vendor/easymde.min.js" defer></script>
+        <script src="/editor.js" defer></script>
+    <?php endif ?>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>

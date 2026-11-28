@@ -46,3 +46,22 @@ button:hover, .button:hover { background: #294c76; }
 
 .actions { margin: 1rem 0; }
 .article__footer { margin: 1.5rem 0 .8rem; padding-top: .65rem; border-top: 1px solid #3c506a; }
+
+.markdown { overflow-wrap: anywhere; }
+.markdown img, .markdown video { max-width: 100%; }
+.markdown pre { overflow-x: auto; background: #112139; padding: .65rem; }
+.markdown table { border-collapse: collapse; }
+.markdown td, .markdown th { border: 1px solid #627d9b; padding: .3rem .55rem; }
+#preview { border: 1px solid #627d9b; padding: .85rem; }
+.EasyMDEContainer .CodeMirror, .EasyMDEContainer .editor-toolbar {
+    background: #112139; color: #fff; border: 1px solid #627d9b; border-radius: 0;
+}
+.EasyMDEContainer .CodeMirror-cursor { border-color: #fff; }
+.EasyMDEContainer .editor-toolbar button:hover { background: #294c76; }
+.EasyMDEContainer .tool-bold::before { content: "Ж"; font-weight: bold; }
+.EasyMDEContainer .tool-italic::before { content: "К"; font-style: italic; }
+.EasyMDEContainer .tool-heading::before { content: "H"; }
+.EasyMDEContainer .tool-list::before { content: "≡"; }
+.EasyMDEContainer .tool-table::before { content: "Тб"; }
+.EasyMDEContainer .tool-link::before { content: "URL"; }
+.EasyMDEContainer .tool-code::before { content: "</>"; }

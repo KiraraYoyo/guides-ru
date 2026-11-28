@@ -18,7 +18,9 @@ function showArticle(): void
         stop(404, 'Версия не найдена.');
     }
 
-    view('articles/show', ['title' => $version['title'], 'article' => $article, 'version' => $version]);
+    view('articles/show', ['title' => $version['title'], 'article' => $article, 'version' => $version,
+        'html' => markdown($version['body'], mediaForVersion($version['id'])),
+    ]);
 }
 
 function articleForm(): void
@@ -28,7 +30,8 @@ function articleForm(): void
     $article = $id ? ownedArticle($id, $user['id']) : [];
     view('articles/form', [
         'title' => $id ? 'Редактор статьи' : 'Новая статья',
-        'article' => $article, 'version' => $id ? versionById($article['latest_version_id']) : [], 'games' => games(),
+        'article' => $article, 'version' => $id ? versionById($article['latest_version_id']) : [],
+        'games' => games(), 'batch' => editorBatch($_GET) ?: bin2hex(random_bytes(16)), 'editor' => true,
     ]);
 }
 
@@ -38,20 +41,21 @@ function saveArticle(): void
     $id = (int) value($_POST, 'id');
     $title = trim(value($_POST, 'title'));
     $body = value($_POST, 'body');
+    $batch = editorBatch($_POST);
     if ($title === '' || mb_strlen($title) > 180 || mb_strlen($body) > 60000) {
         flashRedirect('Проверь заголовок и текст.', 'edit', $id ? ['id' => $id] : []);
     }
 
     if ($id) {
         ownedArticle($id, $user['id']);
-        saveVersion($id, $title, $body);
+        saveVersion($id, $user['id'], $title, $body, $batch);
     } else {
         $game = (int) value($_POST, 'game_id');
         $kind = value($_POST, 'kind');
         if (!gameById($game) || !in_array($kind, ['guide', 'walkthrough'], true)) {
             flashRedirect('Выбери игру и тип статьи.', 'edit');
         }
-        $id = createArticle($user['id'], $game, $kind, $title, $body);
+        $id = createArticle($user['id'], $game, $kind, $title, $body, $batch);
     }
 
     flashRedirect('Черновик сохранён.', 'edit', ['id' => $id]);
@@ -90,7 +94,7 @@ function restore(): void
         stop(404, 'Версия не найдена.');
     }
 
-    saveVersion($article['id'], $version['title'], $version['body']);
+    saveVersion($article['id'], $user['id'], $version['title'], $version['body']);
     flashRedirect('Версия восстановлена как черновик.', 'edit', ['id' => $article['id']]);
 }
 

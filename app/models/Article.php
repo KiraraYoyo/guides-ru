@@ -27,22 +27,23 @@ function articleById(int $id): array|false
         WHERE a.id = ? AND a.deleted_at IS NULL', [$id])->fetch();
 }
 
-function createArticle(int $owner, int $game, string $kind, string $title, string $body): int
+function createArticle(int $owner, int $game, string $kind, string $title, string $body, string $batch): int
 {
-    return transaction(function () use ($owner, $game, $kind, $title, $body) {
+    return transaction(function () use ($owner, $game, $kind, $title, $body, $batch) {
         query('INSERT INTO articles (user_id, game_id, kind) VALUES (?, ?, ?)', [$owner, $game, $kind]);
         $id = (int) db()->lastInsertId();
-        addVersion($id, $title, $body, 1);
+        linkMedia(addVersion($id, $title, $body, 1), $id, $owner, $batch, $body);
 
         return $id;
     });
 }
 
-function saveVersion(int $id, string $title, string $body): void
+function saveVersion(int $id, int $owner, string $title, string $body, string $batch = ''): void
 {
-    transaction(function () use ($id, $title, $body) {
+    transaction(function () use ($id, $owner, $title, $body, $batch) {
         $latest = query('SELECT latest_version_id FROM articles WHERE id = ? FOR UPDATE', [$id])->fetchColumn();
-        addVersion($id, $title, $body, versionById($latest)['number'] + 1);
+        $version = addVersion($id, $title, $body, versionById($latest)['number'] + 1);
+        linkMedia($version, $id, $owner, $batch, $body);
     });
 }
 
@@ -83,10 +84,13 @@ function versionById(int $id): array|false
     return query('SELECT * FROM article_versions WHERE id = ?', [$id])->fetch();
 }
 
-function addVersion(int $article, string $title, string $body, int $number): void
+function addVersion(int $article, string $title, string $body, int $number): int
 {
     query('INSERT INTO article_versions (article_id, title, body, number) VALUES (?, ?, ?, ?)', [
         $article, $title, $body, $number,
     ]);
-    query('UPDATE articles SET latest_version_id = ? WHERE id = ?', [db()->lastInsertId(), $article]);
+    $id = (int) db()->lastInsertId();
+    query('UPDATE articles SET latest_version_id = ? WHERE id = ?', [$id, $article]);
+
+    return $id;
 }

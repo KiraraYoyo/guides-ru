@@ -1,0 +1,7 @@
+{
+    "name": "guides-ru",
+    "private": true,
+    "dependencies": {
+        "easymde": "2.21.0"
+    }
+}

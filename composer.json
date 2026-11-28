@@ -1,0 +1,7 @@
+{
+    "name": "guides-ru/student",
+    "require": {
+        "php": "^8.4",
+        "league/commonmark": "^2.8"
+    }
+}

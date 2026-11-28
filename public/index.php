@@ -1,15 +1,19 @@
 <?php
 
 session_start();
+require __DIR__.'/../vendor/autoload.php';
 require __DIR__.'/../app/helpers.php';
 require __DIR__.'/../app/db.php';
 require __DIR__.'/../app/models/User.php';
 require __DIR__.'/../app/models/Game.php';
 require __DIR__.'/../app/models/Article.php';
+require __DIR__.'/../app/models/Media.php';
+require __DIR__.'/../app/markdown.php';
 require __DIR__.'/../app/controllers/HomeController.php';
 require __DIR__.'/../app/controllers/GameController.php';
 require __DIR__.'/../app/controllers/AuthController.php';
 require __DIR__.'/../app/controllers/ArticleController.php';
+require __DIR__.'/../app/controllers/EditorController.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $page = value($_GET, 'page') ?: 'home';
@@ -35,5 +39,9 @@ match ($method.' '.$page) {
     'POST restore' => restore(),
     'GET delete' => deleteForm(),
     'POST delete' => deleteOwnArticle(),
+    'POST preview' => preview(),
+    'POST upload' => uploadMedia(),
+    'GET media' => showMedia(),
+    'GET game-options' => findGames(),
     default => stop(404, 'Страница не найдена.'),
 };
