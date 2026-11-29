@@ -27,7 +27,7 @@ function ownArticles(int $owner): array
 
 function articleById(int $id): array|false
 {
-    return query('SELECT a.*, g.name AS game, u.name AS author
+    return query('SELECT a.*, g.name AS game, u.name AS author, u.role AS author_role, u.banned AS author_banned
         FROM articles a JOIN games g ON g.id = a.game_id JOIN users u ON u.id = a.user_id
         WHERE a.id = ? AND a.deleted_at IS NULL', [$id])->fetch();
 }

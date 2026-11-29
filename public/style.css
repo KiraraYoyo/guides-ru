@@ -65,3 +65,14 @@ button:hover, .button:hover { background: #294c76; }
 .EasyMDEContainer .tool-table::before { content: "Тб"; }
 .EasyMDEContainer .tool-link::before { content: "URL"; }
 .EasyMDEContainer .tool-code::before { content: "</>"; }
+
+.moderation-dialog {
+    width: min(29rem, 100% - 2rem);
+    padding: 1.2rem;
+    background: #112139;
+    color: #fff;
+    border: 1px solid #829abd;
+}
+.moderation-dialog::backdrop { background: rgb(4 10 20 / 78%); }
+.moderation-dialog h2 { margin-top: 0; }
+.moderation-dialog .actions { margin: .4rem 0 0; }

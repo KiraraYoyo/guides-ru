@@ -92,3 +92,10 @@ function jsonResponse(array $data, int $status = 200): never
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
+
+function moderationButton(string $label, string $page, int $id, string $target, string $from = '', int $article = 0, string $q = ''): void
+{
+    echo '<button type="button" data-moderation="'.e(url($page)).'" data-id="'.e($id)
+        .'" data-target="'.e($target).'" data-from="'.e($from).'" data-article="'.e($article)
+        .'" data-q="'.e($q).'">'.e($label).'</button>';
+}

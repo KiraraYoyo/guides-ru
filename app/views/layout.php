@@ -19,6 +19,7 @@
         <?php if ($user): ?>
             <a href="<?= e(url('mine')) ?>">Мои статьи</a>
             <a href="<?= e(url('notifications')) ?>">Уведомления</a>
+            <?php if ($user['role'] === 'moderator'): ?><a href="<?= e(url('moderation')) ?>">Модерация</a><?php endif ?>
             <form method="post" action="<?= e(url('logout')) ?>">
                 <?= csrf() ?>
                 <button>Выйти</button>
@@ -35,5 +36,9 @@
     <?php endif ?>
     <?php require __DIR__.'/'.$page.'.php'; ?>
 </main>
+<?php if ($user && $user['role'] === 'moderator'): ?>
+    <?php require __DIR__.'/moderation/dialog.php'; ?>
+    <script src="/moderation.js" defer></script>
+<?php endif ?>
 </body>
 </html>

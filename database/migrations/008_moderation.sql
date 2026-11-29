@@ -1,0 +1,9 @@
+CREATE TABLE moderation_log (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    moderator_id INT UNSIGNED NOT NULL,
+    action VARCHAR(40) NOT NULL,
+    target VARCHAR(180) NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (moderator_id) REFERENCES users(id)
+);

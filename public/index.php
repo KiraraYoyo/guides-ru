@@ -8,6 +8,7 @@ require __DIR__.'/../app/models/User.php';
 require __DIR__.'/../app/models/Game.php';
 require __DIR__.'/../app/models/Article.php';
 require __DIR__.'/../app/models/Subscription.php';
+require __DIR__.'/../app/models/Moderation.php';
 require __DIR__.'/../app/models/Media.php';
 require __DIR__.'/../app/markdown.php';
 require __DIR__.'/../app/controllers/HomeController.php';
@@ -16,6 +17,7 @@ require __DIR__.'/../app/controllers/AuthController.php';
 require __DIR__.'/../app/controllers/ArticleController.php';
 require __DIR__.'/../app/controllers/EditorController.php';
 require __DIR__.'/../app/controllers/SubscriptionController.php';
+require __DIR__.'/../app/controllers/ModerationController.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $page = value($_GET, 'page') ?: 'home';
@@ -49,5 +51,10 @@ match ($method.' '.$page) {
     'POST subscription' => changeSubscription(),
     'GET notifications' => showNotifications(),
     'POST notification-read' => readNotification(),
+    'GET moderation' => moderateArticles(),
+    'GET mod-users' => moderateUsers(),
+    'GET mod-log' => showModerationLog(),
+    'POST mod-remove' => moderateRemove(),
+    'POST mod-ban' => moderateBan(),
     default => stop(404, 'Страница не найдена.'),
 };
