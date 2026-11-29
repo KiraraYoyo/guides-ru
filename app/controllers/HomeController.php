@@ -1,6 +1,10 @@
 <?php
 
-function home(): void
+function home(bool $following = false): void
 {
-    view('home', ['title' => 'Игровые гайды и прохождения', 'articles' => feed()]);
+    $user = $following ? requireUser() : false;
+    view('home', [
+        'title' => 'Игровые гайды и прохождения',
+        'articles' => feed(subscriber: $user['id'] ?? 0), 'following' => $following,
+    ]);
 }

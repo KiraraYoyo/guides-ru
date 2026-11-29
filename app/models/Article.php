@@ -1,6 +1,6 @@
 <?php
 
-function feed(int $game = 0): array
+function feed(int $game = 0, int $subscriber = 0): array
 {
     $sql = 'SELECT a.*, v.title, g.name AS game
         FROM articles a JOIN article_versions v ON v.id = a.published_version_id
@@ -9,6 +9,11 @@ function feed(int $game = 0): array
     if ($game) {
         $sql .= ' AND a.game_id = ?';
         $params[] = $game;
+    }
+
+    if ($subscriber) {
+        $sql .= ' AND a.game_id IN (SELECT game_id FROM subscriptions WHERE user_id = ?)';
+        $params[] = $subscriber;
     }
 
     return query($sql.' ORDER BY a.published_at DESC, a.id DESC LIMIT 50', $params)->fetchAll();
@@ -57,6 +62,9 @@ function publishArticle(int $id): bool
 
         query('UPDATE article_versions SET published_at = COALESCE(published_at, NOW()) WHERE id = ?', [$article['latest_version_id']]);
         query('UPDATE articles SET published_version_id = latest_version_id, published_at = COALESCE(published_at, NOW()) WHERE id = ?', [$id]);
+        if (!$article['published_at']) {
+            notifySubscribers($article['game_id'], $id);
+        }
 
         return true;
     });

@@ -13,5 +13,9 @@ function showGame(): void
         stop(404, 'Игра не найдена.');
     }
 
-    view('games/show', ['title' => $game['name'], 'game' => $game, 'articles' => feed($game['id'])]);
+    $user = currentUser();
+    view('games/show', [
+        'title' => $game['name'], 'game' => $game, 'articles' => feed($game['id']),
+        'follow' => $user ? subscription($user['id'], $game['id']) : false,
+    ]);
 }
