@@ -1,8 +1,10 @@
+name: guides-ru-student
+
 services:
   app:
     build: .
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
     volumes:
       - uploads:/site/storage
     environment:
