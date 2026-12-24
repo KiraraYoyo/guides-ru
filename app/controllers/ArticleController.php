@@ -46,16 +46,20 @@ function saveArticle(): void
         flashRedirect('Проверь заголовок и текст.', 'edit', $id ? ['id' => $id] : []);
     }
 
-    if ($id) {
-        ownedArticle($id, $user['id']);
-        saveVersion($id, $user['id'], $title, $body, $batch);
-    } else {
-        $game = (int) value($_POST, 'game_id');
-        $kind = value($_POST, 'kind');
-        if (!gameById($game) || !in_array($kind, ['guide', 'walkthrough'], true)) {
-            flashRedirect('Выбери игру и тип статьи.', 'edit');
+    try {
+        if ($id) {
+            ownedArticle($id, $user['id']);
+            saveVersion($id, $user['id'], $title, $body, $batch);
+        } else {
+            $game = (int) value($_POST, 'game_id');
+            $kind = value($_POST, 'kind');
+            if (!gameById($game) || !in_array($kind, ['guide', 'walkthrough'], true)) {
+                flashRedirect('Выбери игру и тип статьи.', 'edit');
+            }
+            $id = createArticle($user['id'], $game, $kind, $title, $body, $batch);
         }
-        $id = createArticle($user['id'], $game, $kind, $title, $body, $batch);
+    } catch (MediaLimitException $problem) {
+        flashRedirect($problem->getMessage(), 'edit', ($id ? ['id' => $id] : []) + ['batch' => $batch]);
     }
 
     flashRedirect('Черновик сохранён.', 'edit', ['id' => $id]);
@@ -94,7 +98,11 @@ function restore(): void
         stop(404, 'Версия не найдена.');
     }
 
-    saveVersion($article['id'], $user['id'], $version['title'], $version['body']);
+    try {
+        saveVersion($article['id'], $user['id'], $version['title'], $version['body']);
+    } catch (MediaLimitException $problem) {
+        flashRedirect($problem->getMessage(), 'edit', ['id' => $article['id']]);
+    }
     flashRedirect('Версия восстановлена как черновик.', 'edit', ['id' => $article['id']]);
 }
 

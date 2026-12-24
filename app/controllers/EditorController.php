@@ -44,7 +44,7 @@ function uploadMedia(): void
 
     clearOldUploads($user['id']);
     if (count(mediaForEditor($user['id'], $batch, $article)) >= 20) {
-        jsonResponse(['error' => 'В одной статье может быть до 20 файлов.'], 422);
+        jsonResponse(['error' => 'В одной статье может быть не больше 20 файлов.'], 422);
     }
 
     $file = ['id' => bin2hex(random_bytes(16)), 'format' => $format];

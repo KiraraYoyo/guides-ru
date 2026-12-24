@@ -16,6 +16,8 @@ function mediaForEditor(int $user, string $batch, int $article): array
         AND (article_id = ? OR (article_id IS NULL AND batch = ?))', [$user, $article, $batch])->fetchAll();
 }
 
+class MediaLimitException extends DomainException {}
+
 function linkMedia(int $version, int $article, int $owner, string $batch, string $body): void
 {
     foreach (mediaReferences($body) as $id) {
@@ -26,6 +28,12 @@ function linkMedia(int $version, int $article, int $owner, string $batch, string
 
         query('UPDATE media SET article_id = ? WHERE id = ?', [$article, $id]);
         query('INSERT INTO version_media (version_id, media_id) VALUES (?, ?)', [$version, $id]);
+    }
+
+    // Count all attachments, including those retained by older versions.
+    $files = query('SELECT id FROM media WHERE article_id = ? FOR UPDATE', [$article])->fetchAll();
+    if (count($files) > 20) {
+        throw new MediaLimitException('В одной статье может быть не больше 20 файлов.');
     }
 }
 

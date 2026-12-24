@@ -20,7 +20,7 @@ services:
       MYSQL_PASSWORD: guides-local-dev
       MYSQL_ROOT_PASSWORD: guides-local-root
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      test: [ "CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'" ]
       interval: 3s
       timeout: 3s
       retries: 35
